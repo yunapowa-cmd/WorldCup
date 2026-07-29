@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>⚽ 대한민국 vs 남아공 스코어 예측</title>
+<title>⚽ 스페인 vs 아르헨티나 결승전 스코어 예측</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -312,9 +312,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   <!-- 헤더 -->
   <header class="hdr">
     <div class="match-badge">
-      <div class="mb-k">🇰🇷 대한민국</div>
+      <div class="mb-k">🇪🇸 스페인</div>
       <div class="mb-vs">VS</div>
-      <div class="mb-r">🇿🇦 남아공</div>
+      <div class="mb-r">🇦🇷 아르헨티나</div>
     </div>
     <div class="hdr-right">
       <div class="conn-status">
@@ -350,7 +350,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
         </div>
         <div class="score-wrap">
           <div class="s-team">
-            <div class="s-lbl k">🇰🇷 한국</div>
+            <div class="s-lbl k">🇪🇸 스페인</div>
             <div class="s-col">
               <button class="sc k" onclick="adj('k',1)">＋</button>
               <div class="s-num" id="k-disp">0</div>
@@ -359,7 +359,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
           </div>
           <div class="vs-sep">:</div>
           <div class="s-team">
-            <div class="s-lbl r">🇿🇦 남아공</div>
+            <div class="s-lbl r">🇦🇷 아르헨티나</div>
             <div class="s-col">
               <button class="sc r" onclick="adj('r',1)">＋</button>
               <div class="s-num" id="r-disp">0</div>
@@ -383,13 +383,13 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
           <div style="margin-bottom:14px">
             <div class="my-pick">
               <div>
-                <div style="font-size:11px;color:var(--lo);font-family:'IBM Plex Mono',monospace;letter-spacing:1px;margin-bottom:2px">한국</div>
+                <div style="font-size:11px;color:var(--lo);font-family:'IBM Plex Mono',monospace;letter-spacing:1px;margin-bottom:2px">스페인</div>
                 <div class="mp-sc k" id="d-k">0</div>
               </div>
               <div class="mp-sep">:</div>
               <div>
                 <div class="mp-sc r" id="d-r">0</div>
-                <div style="font-size:11px;color:var(--lo);font-family:'IBM Plex Mono',monospace;letter-spacing:1px;margin-top:2px">남아공</div>
+                <div style="font-size:11px;color:var(--lo);font-family:'IBM Plex Mono',monospace;letter-spacing:1px;margin-top:2px">아르헨티나</div>
               </div>
             </div>
           </div>
@@ -439,12 +439,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
         </div>
         <div class="res-row">
           <div class="res-side">
-            <div class="res-lbl">🇰🇷 대한민국</div>
+            <div class="res-lbl">🇪🇸 스페인</div>
             <input type="number" class="res-in" id="act-k" min="0" max="20" value="0">
           </div>
           <div class="res-sep">:</div>
           <div class="res-side">
-            <div class="res-lbl">🇿🇦 남아공</div>
+            <div class="res-lbl">🇦🇷 아르헨티나</div>
             <input type="number" class="res-in" id="act-r" min="0" max="20" value="0">
           </div>
         </div>
@@ -932,13 +932,13 @@ function renderFinalResult(data) {
   el.innerHTML=`
     <!-- 최종 스코어 카드 -->
     <div class="final-score-card">
-      <div class="final-match">WORLD CUP 2026 · 최종 결과</div>
+      <div class="final-match">WORLD CUP 2026 · 결승전 · 최종 결과</div>
       <div class="final-sc">
         <div class="final-n">${data.kor}</div>
         <div class="final-colon">:</div>
         <div class="final-n">${data.rsa}</div>
       </div>
-      <div class="final-teams"><span>🇰🇷 대한민국</span><span>🇿🇦 남아공</span></div>
+      <div class="final-teams"><span>🇪🇸 스페인</span><span>🇦🇷 아르헨티나</span></div>
     </div>
 
     <!-- 상품 당첨자 -->
@@ -986,7 +986,7 @@ function renderFinalResult(data) {
 function exportCSV() {
   const list=sortedList();
   if(!list.length){alert('참가자가 없습니다.');return;}
-  const rows=[['이름','한국','남아공','등록시각']].concat(
+  const rows=[['이름','스페인','아르헨티나','등록시각']].concat(
     list.map(p=>[p.name,p.kor,p.rsa,new Date(p.ts).toLocaleString('ko-KR')]));
   const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
   const a=document.createElement('a');
