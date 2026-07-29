@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚽ 대한민국 vs 남아공 스코어 예측</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plum:#72256B; --plum-d:#5a1a54; --plum-lt:rgba(114,37,107,.09);
+  --pine:#105742;  --pine-d:#0c4233;  --pine-lt:rgba(16,87,66,.10);
+  --cream:#FFFAEB; --euca:#6CA07A;
+  --amber:#D4700A; --amber-lt:rgba(212,112,10,.12);
+  --white:#ffffff; --border:rgba(0,0,0,.09); --border-s:rgba(0,0,0,.18);
+  --text:#1C1C1E;  --mid:#52525B;    --lo:#A1A1AA;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--cream);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 60% 50% at 0% 20%,rgba(114,37,107,.07),transparent 60%),
+             radial-gradient(ellipse 60% 50% at 100% 80%,rgba(16,87,66,.07),transparent 60%)}
+
+/* ── 공통 ── */
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:9px;
+  font-family:'Black Han Sans',sans-serif;font-size:17px;letter-spacing:1.5px;
+  cursor:pointer;transition:all .18s}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:not(:disabled):hover{filter:brightness(.92)}
+.btn:not(:disabled):active{transform:scale(.98)}
+.btn-plum{background:var(--plum);color:#fff;box-shadow:0 3px 14px rgba(114,37,107,.28)}
+.btn-pine{background:var(--pine);color:#fff;box-shadow:0 3px 14px rgba(16,87,66,.28)}
+.btn-amber{background:var(--amber);color:#fff;box-shadow:0 3px 14px rgba(212,112,10,.28)}
+.btn-sm{padding:9px 18px;width:auto;font-size:13px;letter-spacing:.5px;border-radius:7px}
+.btn-ghost{background:transparent;border:1.5px solid var(--border-s);color:var(--mid);
+  font-family:'Noto Sans KR',sans-serif;font-size:13px;letter-spacing:0}
+.btn-ghost:hover{border-color:var(--plum);color:var(--plum)}
+.btn-danger{background:transparent;border:1.5px solid rgba(192,57,43,.35);
+  color:#C0392B;font-family:'Noto Sans KR',sans-serif;font-size:13px;letter-spacing:0}
+.btn-danger:hover{background:rgba(192,57,43,.07)}
+.sp{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--lo);display:inline-block;flex-shrink:0}
+.dot.ok{background:var(--euca);animation:blink 2s ease infinite}
+.dot.bad{background:#C0392B}
+@keyframes blink{50%{opacity:.4}}
+.notice{padding:12px 15px;border-radius:8px;font-size:13px;line-height:1.7;
+  display:flex;align-items:flex-start;gap:8px;margin-bottom:12px}
+.notice.info{background:var(--pine-lt);border:1px solid rgba(16,87,66,.25);color:var(--pine-d)}
+.notice.warn{background:var(--amber-lt);border:1px solid rgba(212,112,10,.3);color:#a85800}
+.notice.err{background:rgba(192,57,43,.07);border:1px solid rgba(192,57,43,.25);color:#C0392B}
+.notice.solo{background:var(--plum-lt);border:1px solid rgba(114,37,107,.25);color:var(--plum-d)}
+
+/* ── 설정/로딩 오버레이 ── */
+#pg-loading{position:fixed;inset:0;background:var(--cream);z-index:100;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.ld-icon{font-size:44px;animation:pulse 1.2s ease infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.ld-txt{font-family:'Black Han Sans',sans-serif;font-size:18px;color:var(--plum-d)}
+.ld-sub{font-size:13px;color:var(--lo)}
+
+/* ── 메인 ── */
+#pg-main{display:none;flex-direction:column;min-height:100vh}
+#pg-main.on{display:flex}
+
+/* 헤더 */
+.hdr{background:var(--white);border-bottom:1px solid var(--border);
+  box-shadow:0 2px 10px rgba(0,0,0,.04);padding:11px 16px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  position:sticky;top:0;z-index:50}
+.match-badge{display:flex;align-items:center;border:1px solid var(--border-s);
+  border-radius:8px;overflow:hidden;font-size:13px;font-weight:700}
+.mb-k{background:var(--plum);color:#fff;padding:7px 13px}
+.mb-vs{background:var(--cream);color:var(--amber);padding:7px 9px;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;
+  border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.mb-r{background:var(--pine);color:#fff;padding:7px 13px}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.conn-status{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--lo)}
+.cnt-chip{background:var(--cream);border:1px solid var(--border);
+  border-radius:20px;padding:5px 12px;font-size:13px;color:var(--mid)}
+.cnt-chip strong{color:var(--plum)}
+
+/* 탭 */
+.tab-bar{background:var(--white);border-bottom:1px solid var(--border);
+  display:flex;overflow-x:auto;scrollbar-width:none;position:sticky;top:52px;z-index:49}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:72px;padding:12px 4px;text-align:center;
+  font-size:12px;font-weight:700;color:var(--lo);cursor:pointer;
+  border-bottom:2.5px solid transparent;transition:all .2s;white-space:nowrap}
+.tab:hover{color:var(--plum);background:var(--plum-lt)}
+.tab.active{color:var(--plum);border-bottom-color:var(--plum)}
+.tab-icon{display:block;font-size:17px;margin-bottom:2px}
+.tab-body{flex:1}
+.panel{display:none;padding:20px 16px 60px;max-width:560px;margin:0 auto}
+.panel.on{display:block}
+
+/* ── 탭0: 예측 ── */
+.intro-txt{text-align:center;margin-bottom:22px}
+.intro-txt h2{font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(20px,5vw,28px);color:var(--plum-d);letter-spacing:-.5px;margin-bottom:6px}
+.intro-txt p{font-size:13px;color:var(--mid)}
+.score-wrap{display:grid;grid-template-columns:1fr 24px 1fr;
+  align-items:center;gap:8px;margin-bottom:22px}
+.s-team{text-align:center}
+.s-lbl{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.s-lbl.k{color:var(--plum)}.s-lbl.r{color:var(--pine)}
+.s-col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.s-num{width:86px;height:86px;font-family:'IBM Plex Mono',monospace;
+  font-size:clamp(30px,8vw,44px);font-weight:700;
+  background:var(--white);border:2px solid var(--border-s);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;color:var(--text);margin:0 auto}
+.sc{width:36px;height:36px;border:1.5px solid var(--border-s);background:var(--white);
+  border-radius:8px;font-size:20px;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;color:var(--mid);transition:all .15s}
+.sc:active{transform:scale(.88)}
+.sc.k:hover{border-color:var(--plum);color:var(--plum);background:var(--plum-lt)}
+.sc.r:hover{border-color:var(--pine);color:var(--pine);background:var(--pine-lt)}
+.vs-sep{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;color:var(--lo);text-align:center}
+.nm-lbl{font-size:13px;font-weight:600;color:var(--mid);display:block;margin-bottom:7px}
+.nm-in{width:100%;padding:13px 15px;font-size:16px;
+  font-family:'Noto Sans KR',sans-serif;background:var(--white);
+  border:2px solid var(--border-s);border-radius:10px;color:var(--text);transition:all .2s}
+.nm-in:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 3px var(--plum-lt)}
+.nm-wrap{margin-bottom:14px}
+.errtxt{font-size:12px;color:#C0392B;display:none;margin-top:7px}
+.done-box{text-align:center;padding:34px 20px;background:var(--white);
+  border-radius:14px;border:1px solid var(--border);border-top:4px solid var(--euca)}
+.done-box .di{font-size:50px;margin-bottom:12px}
+.done-box h2{font-family:'Black Han Sans',sans-serif;font-size:24px;color:var(--pine-d);margin-bottom:8px}
+.done-box p{font-size:13px;color:var(--mid);line-height:1.8;margin-bottom:18px}
+.my-pick{display:inline-flex;align-items:center;gap:14px;padding:13px 22px;
+  background:var(--cream);border-radius:10px;border:1px solid var(--border);margin-bottom:14px}
+.mp-sc{font-family:'IBM Plex Mono',monospace;font-size:40px;font-weight:700;line-height:1}
+.mp-sc.k{color:var(--plum)}.mp-sc.r{color:var(--pine)}
+.mp-sep{font-family:'IBM Plex Mono',monospace;font-size:28px;color:var(--lo)}
+
+/* ── 탭1: 참가자 ── */
+.list-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-title{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;color:var(--plum);
+  display:flex;align-items:center;gap:8px}
+.sec-title::before{content:'';display:inline-block;width:4px;height:13px;background:var(--plum);border-radius:2px}
+.search-in{padding:8px 12px;font-size:13px;border:1.5px solid var(--border-s);
+  border-radius:7px;background:var(--white);color:var(--text);width:130px;transition:all .2s}
+.search-in:focus{outline:none;border-color:var(--plum)}
+.freq-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.freq-chip{padding:4px 10px;font-size:12px;background:var(--white);
+  border:1px solid var(--border-s);border-radius:20px;cursor:pointer;transition:all .2s;color:var(--mid)}
+.freq-chip:hover,.freq-chip.sel{background:var(--plum);color:#fff;border-color:var(--plum)}
+.p-list{display:flex;flex-direction:column;gap:5px}
+.p-row{display:flex;align-items:center;gap:10px;padding:10px 13px;
+  background:var(--white);border:1px solid var(--border);border-radius:9px;
+  animation:fadein .3s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.p-row.match{background:var(--amber-lt);border-color:rgba(212,112,10,.3)}
+.pr-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--lo);width:22px;flex-shrink:0}
+.pr-name{flex:1;font-weight:700;font-size:14px}
+.pr-score{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:700;flex-shrink:0}
+.pr-score .sk{color:var(--plum)}.pr-score .sr{color:var(--pine)}.pr-score .ss{color:var(--lo)}
+.pr-badge{font-size:10px;background:var(--amber);color:#fff;padding:2px 5px;
+  border-radius:4px;margin-left:5px;flex-shrink:0}
+.p-empty{text-align:center;padding:40px;color:var(--lo)}
+.p-empty span{display:block;font-size:32px;margin-bottom:8px}
+
+/* ── 탭2: 관리자 ── */
+.a-card{background:var(--white);border:1px solid var(--border);border-radius:12px;
+  padding:20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.res-row{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:16px}
+.res-side{text-align:center}
+.res-lbl{font-size:11px;color:var(--lo);font-family:'IBM Plex Mono',monospace;
+  letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.res-in{width:78px;height:66px;text-align:center;font-family:'IBM Plex Mono',monospace;
+  font-size:34px;font-weight:700;background:var(--cream);border:2px solid var(--border-s);
+  border-radius:10px;color:var(--text);-moz-appearance:textfield}
+.res-in::-webkit-inner-spin-button,.res-in::-webkit-outer-spin-button{-webkit-appearance:none}
+.res-in:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 3px var(--plum-lt)}
+.res-sep{font-family:'IBM Plex Mono',monospace;font-size:30px;color:var(--lo)}
+.result-summary{background:var(--cream);border:1px solid var(--border);
+  border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.rs-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;
+  border-bottom:1px solid var(--border)}
+.rs-row:last-child{border-bottom:none}
+.rs-label{color:var(--mid);font-size:13px}
+.rs-val{font-weight:700;font-family:'IBM Plex Mono',monospace;font-size:15px}
+.rs-val.big{font-size:22px;color:var(--plum)}
+.lottery-box{background:linear-gradient(135deg,var(--plum-lt),rgba(212,112,10,.05));
+  border:2px solid var(--plum);border-radius:12px;padding:20px;text-align:center;margin-bottom:14px}
+.lottery-box h3{font-family:'Black Han Sans',sans-serif;font-size:19px;
+  letter-spacing:3px;color:var(--plum);margin-bottom:4px}
+.lottery-box p{font-size:13px;color:var(--mid);margin-bottom:14px}
+.drum{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;min-height:52px;margin-bottom:16px}
+.ball{width:50px;height:50px;border-radius:50%;border:2px solid var(--border-s);
+  background:var(--white);display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:700;text-align:center;word-break:break-all;padding:3px;
+  line-height:1.2;color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.07);transition:all .3s}
+.ball.spin{animation:spin-b .12s linear infinite;border-color:var(--plum);background:var(--plum-lt);color:var(--plum)}
+.ball.pick{background:var(--plum);border-color:var(--plum-d);color:#fff;
+  transform:scale(1.18);box-shadow:0 0 18px rgba(114,37,107,.5);
+  animation:glow .5s ease infinite alternate}
+.ball.out{opacity:.2}
+@keyframes spin-b{0%{transform:rotate(-6deg) scale(1.05)}50%{transform:rotate(6deg) scale(.95)}100%{transform:rotate(-6deg) scale(1.05)}}
+@keyframes glow{from{box-shadow:0 0 8px rgba(114,37,107,.4)}to{box-shadow:0 0 26px rgba(114,37,107,.8)}}
+.draw-row{display:flex;gap:10px;align-items:flex-end;margin-bottom:14px}
+.draw-n-in{flex:1;padding:12px;text-align:center;font-family:'IBM Plex Mono',monospace;
+  font-size:20px;font-weight:700;background:var(--cream);border:1.5px solid var(--border-s);
+  border-radius:8px;color:var(--text)}
+.draw-n-in:focus{outline:none;border-color:var(--plum)}
+.w-list{display:flex;flex-direction:column;gap:7px}
+.w-item{display:flex;align-items:center;gap:12px;padding:12px 16px;
+  background:linear-gradient(135deg,var(--plum-lt),rgba(212,112,10,.05));
+  border:1px solid var(--plum);border-radius:9px;
+  animation:slide-in .4s ease both;opacity:0}
+@keyframes slide-in{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+.wi-rank{font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:700;
+  color:var(--plum);width:24px;flex-shrink:0}
+.wi-name{font-family:'Black Han Sans',sans-serif;font-size:17px;color:var(--plum-d)}
+.wi-score{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mid);margin-top:2px}
+.wi-trophy{font-size:20px;margin-left:auto}
+.admin-tools{display:flex;gap:7px;flex-wrap:wrap}
+
+/* ── 탭3: 최종 결과 ── */
+.final-empty{text-align:center;padding:50px 20px;color:var(--lo)}
+.final-empty span{display:block;font-size:38px;margin-bottom:10px}
+.final-score-card{background:linear-gradient(135deg,var(--plum),var(--pine));
+  border-radius:14px;padding:28px 20px;text-align:center;color:#fff;margin-bottom:18px;
+  box-shadow:0 6px 24px rgba(114,37,107,.25)}
+.final-match{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;
+  text-transform:uppercase;opacity:.75;margin-bottom:10px}
+.final-sc{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:12px}
+.final-n{font-family:'IBM Plex Mono',monospace;font-size:clamp(48px,12vw,72px);
+  font-weight:700;line-height:1}
+.final-colon{font-family:'IBM Plex Mono',monospace;font-size:40px;opacity:.5}
+.final-teams{display:flex;justify-content:space-between;
+  font-size:13px;font-weight:700;letter-spacing:1px;opacity:.85}
+.winners-card{background:var(--white);border:1px solid var(--border);
+  border-radius:12px;padding:20px;margin-bottom:14px}
+.prize-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.prize-item{display:flex;align-items:center;gap:12px;padding:12px 16px;
+  background:linear-gradient(135deg,var(--plum-lt),rgba(212,112,10,.04));
+  border:1px solid rgba(114,37,107,.18);border-radius:9px}
+.prize-rank{font-family:'IBM Plex Mono',monospace;font-size:18px;
+  font-weight:700;color:var(--plum);width:22px;flex-shrink:0}
+.prize-name{font-family:'Black Han Sans',sans-serif;font-size:17px;color:var(--plum-d);flex:1}
+.prize-score{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mid)}
+.prize-trophy{font-size:19px}
+.correcters-card{background:var(--white);border:1px solid var(--border);
+  border-radius:12px;padding:20px;margin-bottom:14px}
+.corr-list{display:flex;flex-direction:column;gap:5px;margin-top:12px;max-height:240px;overflow-y:auto}
+.corr-row{display:flex;align-items:center;gap:10px;padding:8px 12px;
+  background:var(--cream);border-radius:7px;font-size:13px}
+.corr-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--lo);width:20px}
+.corr-name{flex:1;font-weight:600}
+
+/* confetti */
+.cf{position:fixed;top:-10px;pointer-events:none;z-index:9999;
+  border-radius:2px;animation:cf-fall linear forwards}
+@keyframes cf-fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+@media(max-width:380px){
+  .s-num{width:76px;height:76px;font-size:28px}
+  .sc{width:34px;height:34px;font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<!-- 관리자 로그인 모달 -->
+<div id="admin-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+  z-index:9999;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:14px;padding:28px 24px;
+              max-width:300px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25);
+              border-top:4px solid #72256B;position:relative">
+    <div style="text-align:center;margin-bottom:18px">
+      <div style="font-size:32px;margin-bottom:8px">🔐</div>
+      <div style="font-family:'Black Han Sans',sans-serif;font-size:18px;color:#5a1a54">관리자 로그인</div>
+    </div>
+    <input type="password" id="admin-pw-in"
+      style="width:100%;padding:13px 15px;font-size:18px;text-align:center;
+             font-family:'IBM Plex Mono',monospace;letter-spacing:6px;
+             background:#FFFAEB;border:2px solid rgba(0,0,0,.18);
+             border-radius:9px;color:#1C1C1E;margin-bottom:8px;display:block"
+      placeholder="● ● ● ● ● ●"
+      maxlength="20">
+    <p id="pw-err" style="font-size:12px;color:#C0392B;text-align:center;margin-bottom:10px;display:none">
+      ❌ 비밀번호가 틀렸습니다
+    </p>
+    <button id="pw-confirm-btn"
+      style="width:100%;padding:13px;background:#72256B;color:#fff;border:none;
+             border-radius:9px;font-family:'Black Han Sans',sans-serif;font-size:16px;
+             letter-spacing:1.5px;cursor:pointer;margin-bottom:10px;display:block">
+      확인
+    </button>
+    <button id="pw-cancel-btn"
+      style="width:100%;padding:10px;background:transparent;color:#A1A1AA;border:none;
+             font-size:13px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;display:block">
+      취소
+    </button>
+  </div>
+</div>
+
+<!-- 로딩 -->
+<div id="pg-loading">
+  <div class="ld-icon">⚽</div>
+  <div class="ld-txt">연결 중...</div>
+  <div class="ld-sub" id="ld-sub">Firebase에 접속하고 있습니다</div>
+</div>
+
+<!-- 메인 -->
+<div id="pg-main">
+
+  <!-- 헤더 -->
+  <header class="hdr">
+    <div class="match-badge">
+      <div class="mb-k">🇰🇷 대한민국</div>
+      <div class="mb-vs">VS</div>
+      <div class="mb-r">🇿🇦 남아공</div>
+    </div>
+    <div class="hdr-right">
+      <div class="conn-status">
+        <span class="dot" id="conn-dot"></span>
+        <span id="conn-txt">연결 중</span>
+      </div>
+      <div class="cnt-chip">참가자 <strong id="hdr-cnt">0</strong>명</div>
+      <button id="admin-btn"
+        style="padding:6px 12px;font-size:11px;font-weight:700;letter-spacing:.5px;
+               background:var(--cream);border:1.5px solid var(--border-s);border-radius:6px;
+               color:var(--mid);cursor:pointer;transition:all .2s;font-family:'IBM Plex Mono',monospace">
+        🔐 ADMIN
+      </button>
+    </div>
+  </header>
+
+  <!-- 탭 바 -->
+  <nav class="tab-bar">
+    <div class="tab active" onclick="switchTab(0)"><span class="tab-icon">⚽</span>예측 참여</div>
+    <div class="tab"        onclick="switchTab(1)"><span class="tab-icon">👥</span>참가자 목록</div>
+    <div class="tab"        onclick="switchTab(2)" id="admin-tab" style="display:none"><span class="tab-icon">🔧</span>결과 &amp; 추첨</div>
+    <div class="tab"        onclick="switchTab(3)" id="final-tab"><span class="tab-icon">🏆</span>최종 결과</div>
+  </nav>
+
+  <div class="tab-body">
+
+    <!-- ══ 탭 0: 예측 참여 ══ -->
+    <div class="panel on" id="panel-0">
+      <div id="form-area">
+        <div class="intro-txt">
+          <h2>스코어를 예측하세요!</h2>
+          <p>맞추면 추첨을 통해 선물을 드립니다 🎁</p>
+        </div>
+        <div class="score-wrap">
+          <div class="s-team">
+            <div class="s-lbl k">🇰🇷 한국</div>
+            <div class="s-col">
+              <button class="sc k" onclick="adj('k',1)">＋</button>
+              <div class="s-num" id="k-disp">0</div>
+              <button class="sc k" onclick="adj('k',-1)">－</button>
+            </div>
+          </div>
+          <div class="vs-sep">:</div>
+          <div class="s-team">
+            <div class="s-lbl r">🇿🇦 남아공</div>
+            <div class="s-col">
+              <button class="sc r" onclick="adj('r',1)">＋</button>
+              <div class="s-num" id="r-disp">0</div>
+              <button class="sc r" onclick="adj('r',-1)">－</button>
+            </div>
+          </div>
+        </div>
+        <div class="nm-wrap">
+          <label class="nm-lbl">이름 입력</label>
+          <input type="text" id="nm-in" class="nm-in" placeholder="예) 3학년_홍길동" maxlength="20"
+                 onkeydown="if(event.key==='Enter')doSubmit()">
+          <p class="errtxt" id="part-err"></p>
+        </div>
+        <button class="btn btn-plum" id="sub-btn" onclick="doSubmit()">예측 등록하기 ⚽</button>
+      </div>
+      <div id="done-area" style="display:none">
+        <div class="done-box">
+          <div class="di">🎉</div>
+          <h2>등록 완료!</h2>
+          <p>나의 예측이 저장됐습니다.<br>경기 결과를 기다려주세요! 🏆</p>
+          <div style="margin-bottom:14px">
+            <div class="my-pick">
+              <div>
+                <div style="font-size:11px;color:var(--lo);font-family:'IBM Plex Mono',monospace;letter-spacing:1px;margin-bottom:2px">한국</div>
+                <div class="mp-sc k" id="d-k">0</div>
+              </div>
+              <div class="mp-sep">:</div>
+              <div>
+                <div class="mp-sc r" id="d-r">0</div>
+                <div style="font-size:11px;color:var(--lo);font-family:'IBM Plex Mono',monospace;letter-spacing:1px;margin-top:2px">남아공</div>
+              </div>
+            </div>
+          </div>
+          <p style="font-size:13px;color:var(--lo);margin-bottom:16px">이름: <strong id="d-nm" style="color:var(--text)"></strong></p>
+          <button class="btn btn-ghost btn-sm" style="max-width:220px;margin:0 auto" onclick="switchTab(1)">참가자 목록 보기 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 탭 1: 참가자 목록 ══ -->
+    <div class="panel" id="panel-1">
+      <div class="list-head">
+        <div class="sec-title">전체 참가자</div>
+        <input type="search" id="search-in" class="search-in" placeholder="이름 검색…" oninput="renderList()">
+      </div>
+      <div id="freq-row" class="freq-row" style="display:none"></div>
+      <div id="p-list-wrap"></div>
+    </div>
+
+    <!-- ══ 탭 2: 결과 & 추첨 (관리자) ══ -->
+    <div class="panel" id="panel-2">
+
+      <!-- 참가자 관리 -->
+      <div class="a-card">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;
+             letter-spacing:2px;text-transform:uppercase;color:var(--plum);margin-bottom:14px;
+             display:flex;align-items:center;gap:8px">
+          <span style="display:inline-block;width:4px;height:13px;background:var(--plum);border-radius:2px"></span>
+          참가자 관리
+        </div>
+        <div style="font-size:14px;color:var(--mid);margin-bottom:12px">
+          총 <strong id="a-cnt" style="color:var(--plum)">0</strong>명 등록됨
+        </div>
+        <div class="admin-tools">
+          <button class="btn btn-ghost btn-sm" onclick="exportCSV()">📥 CSV 내보내기</button>
+          <button class="btn btn-danger btn-sm" onclick="if(confirm('전체 삭제?'))clearAll()">🗑 전체 삭제</button>
+        </div>
+      </div>
+
+      <!-- 실제 결과 입력 -->
+      <div class="a-card">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;
+             letter-spacing:2px;text-transform:uppercase;color:var(--plum);margin-bottom:14px;
+             display:flex;align-items:center;gap:8px">
+          <span style="display:inline-block;width:4px;height:13px;background:var(--plum);border-radius:2px"></span>
+          실제 경기 결과 입력
+        </div>
+        <div class="res-row">
+          <div class="res-side">
+            <div class="res-lbl">🇰🇷 대한민국</div>
+            <input type="number" class="res-in" id="act-k" min="0" max="20" value="0">
+          </div>
+          <div class="res-sep">:</div>
+          <div class="res-side">
+            <div class="res-lbl">🇿🇦 남아공</div>
+            <input type="number" class="res-in" id="act-r" min="0" max="20" value="0">
+          </div>
+        </div>
+        <button class="btn btn-pine" onclick="findWinners()">정답자 확인하기 🔍</button>
+      </div>
+
+      <!-- 추첨 -->
+      <div class="a-card" id="lot-card" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;
+               letter-spacing:2px;text-transform:uppercase;color:var(--plum);
+               display:flex;align-items:center;gap:8px">
+            <span style="display:inline-block;width:4px;height:13px;background:var(--plum);border-radius:2px"></span>
+            자동 추첨
+          </div>
+          <!-- 추첨 리셋 버튼 -->
+          <button class="btn btn-danger btn-sm" onclick="resetLottery()" style="padding:7px 14px;font-size:12px">
+            🔄 추첨 초기화
+          </button>
+        </div>
+
+        <div id="win-notice"></div>
+        <div id="result-summary" class="result-summary" style="display:none"></div>
+
+        <div class="lottery-box" id="lottery-box" style="display:none">
+          <h3>🎰 LUCKY DRAW</h3>
+          <p id="drum-sub"></p>
+          <div class="drum" id="drum"></div>
+        </div>
+
+        <div class="draw-row" id="draw-row" style="display:none">
+          <div style="flex:1">
+            <div style="font-size:12px;font-weight:600;color:var(--mid);margin-bottom:6px">추첨 인원</div>
+            <input type="number" id="draw-n" class="draw-n-in" min="1" value="1">
+          </div>
+          <button class="btn btn-amber btn-sm" id="draw-btn"
+                  onclick="startDraw()" style="flex-shrink:0;padding:14px 20px">추첨 🎲</button>
+        </div>
+
+        <div class="w-list" id="w-list"></div>
+
+        <!-- 최종 확정 버튼 (추첨 후 활성화) -->
+        <div id="confirm-row" style="display:none;margin-top:16px">
+          <button class="btn btn-plum" onclick="confirmFinal()">🏆 최종 결과 확정 &amp; 공개</button>
+        </div>
+      </div>
+
+    </div><!-- /panel-2 -->
+
+    <!-- ══ 탭 3: 최종 결과 ══ -->
+    <div class="panel" id="panel-3">
+      <div id="final-content">
+        <div class="final-empty">
+          <span>⏳</span>
+          <p style="font-size:14px;font-weight:600;color:var(--mid);margin-bottom:6px">아직 결과가 공개되지 않았습니다</p>
+          <p style="font-size:13px">경기 종료 후 관리자가 결과를 확정하면<br>여기에 표시됩니다.</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /tab-body -->
+</div><!-- /pg-main -->
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  ★★★ Firebase 설정 — 아래 두 줄에 본인 값을 입력하세요 ★★★
+// ════════════════════════════════════════════════════════════
+//
+//  [설정 방법]
+//  1. https://console.firebase.google.com 접속 (구글 계정 로그인)
+//  2. 프로젝트 추가 → 이름 입력 → Google 애널리틱스 비활성화 → 만들기
+//  3. 왼쪽 메뉴: 빌드 → Realtime Database → 데이터베이스 만들기
+//     → 지역: 기본값(미국) → "테스트 모드로 시작" 선택 → 완료
+//     → 화면 상단에 표시되는 주소가 databaseURL 입니다
+//       예) https://myproject-default-rtdb.firebaseio.com
+//  4. 왼쪽 상단 ⚙️ → 프로젝트 설정 → 하단 "내 앱" 섹션
+//     → </> (웹) 아이콘 클릭 → 앱 닉네임 입력 → 앱 등록
+//     → 표시된 코드에서 apiKey 값을 복사하세요
+//       예) apiKey: "AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+// ════════════════════════════════════════════════════════════
+
+const FIREBASE_DATABASE_URL = "https://wdcup-ko-default-rtdb.firebaseio.com";
+const FIREBASE_API_KEY       = "AIzaSyBqYENv9u_anqEAiPxr4STRenx_3kdWxeo";
+
+// ════════════════════════════════════════════════════════════
+//  이 아래는 수정하지 않아도 됩니다
+// ════════════════════════════════════════════════════════════
+
+let db = null;
+let participants = {};
+let winners = [];
+let kScore = 0, rScore = 0;
+let currentPickedIdx = [];
+let IS_ADMIN = new URLSearchParams(location.search).has('admin');
+let filterScore = null;
+
+// ── 관리자 모달 이벤트 (DOMContentLoaded 후 연결) ──
+window.addEventListener('DOMContentLoaded', function() {
+  const adminBtn    = document.getElementById('admin-btn');
+  const modal       = document.getElementById('admin-modal');
+  const pwIn        = document.getElementById('admin-pw-in');
+  const pwErr       = document.getElementById('pw-err');
+  const confirmBtn  = document.getElementById('pw-confirm-btn');
+  const cancelBtn   = document.getElementById('pw-cancel-btn');
+
+  function openModal() {
+    if (IS_ADMIN) { switchTab(2); return; }
+    pwIn.value = '';
+    pwErr.style.display = 'none';
+    modal.style.display = 'flex';
+    setTimeout(() => pwIn.focus(), 50);
+  }
+
+  function closeModal() {
+    modal.style.display = 'none';
+  }
+
+  function checkPw() {
+    if (pwIn.value === '123456') {
+      IS_ADMIN = true;
+      document.getElementById('admin-tab').style.display = '';
+      adminBtn.style.cssText += ';background:#72256B !important;color:#fff !important;border-color:#72256B !important';
+      adminBtn.textContent = '🔓 ADMIN';
+      closeModal();
+      switchTab(2);
+    } else {
+      pwErr.style.display = 'block';
+      pwIn.value = '';
+      pwIn.focus();
+    }
+  }
+
+  adminBtn.addEventListener('click', openModal);
+  confirmBtn.addEventListener('click', checkPw);
+  cancelBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function(e) { if (e.target === modal) closeModal(); });
+  pwIn.addEventListener('keydown', function(e) { if (e.key === 'Enter') checkPw(); });
+  pwIn.addEventListener('input', function() { pwErr.style.display = 'none'; });
+});
+
+// ── 부트 ──
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = res;
+    s.onerror = () => rej(new Error(src));
+    document.head.appendChild(s);
+  });
+}
+
+async function boot() {
+  // Firebase 설정값 검증
+  if (FIREBASE_DATABASE_URL.includes('여기에') || FIREBASE_API_KEY.includes('여기에')) {
+    document.getElementById('ld-sub').innerHTML =
+      '❌ <b>index.html</b> 파일 상단의<br>FIREBASE_DATABASE_URL 과 FIREBASE_API_KEY 를<br>입력해주세요.';
+    return;
+  }
+
+  document.getElementById('ld-sub').textContent = 'SDK 로딩 중...';
+  try {
+    await loadScript('https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js');
+    await loadScript('https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js');
+  } catch {
+    try {
+      await loadScript('https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-app.js');
+      await loadScript('https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-database.js');
+    } catch {
+      document.getElementById('ld-sub').textContent = '❌ 네트워크 오류. 인터넷 연결을 확인해주세요.';
+      return;
+    }
+  }
+
+  document.getElementById('ld-sub').textContent = '데이터 연결 중...';
+
+  try {
+    firebase.initializeApp({ apiKey: FIREBASE_API_KEY, databaseURL: FIREBASE_DATABASE_URL });
+    db = firebase.database();
+
+    db.ref('.info/connected').on('value', snap => setConn(!!snap.val()));
+
+    db.ref('participants').on('value', snap => {
+      participants = snap.val() || {};
+      onDataUpdate();
+    });
+
+    // 최종 결과 구독
+    db.ref('finalResult').on('value', snap => {
+      const data = snap.val();
+      renderFinalResult(data);
+    });
+
+    if (IS_ADMIN) {
+      document.getElementById('admin-tab').style.display = '';
+    }
+
+    document.getElementById('pg-loading').style.display = 'none';
+    document.getElementById('pg-main').style.display = 'flex';
+
+  } catch(e) {
+    document.getElementById('ld-sub').textContent = '❌ 연결 실패: ' + e.message;
+  }
+}
+
+window.addEventListener('DOMContentLoaded', boot);
+
+// ── 연결 상태 ──
+function setConn(ok) {
+  document.getElementById('conn-dot').className = 'dot ' + (ok ? 'ok' : 'bad');
+  document.getElementById('conn-txt').textContent = ok ? '연결됨' : '연결 오류';
+}
+
+// ── 탭 전환 ──
+function switchTab(n) {
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('on',i===n));
+}
+
+// ── 데이터 업데이트 ──
+function onDataUpdate() {
+  const list = sortedList();
+  document.getElementById('hdr-cnt').textContent = list.length;
+  document.getElementById('a-cnt').textContent   = list.length;
+  renderList();
+}
+
+// ════════════════════════════════════
+// 탭 0: 예측 참여
+// ════════════════════════════════════
+function adj(team, d) {
+  if (team==='k') { kScore=Math.max(0,Math.min(20,kScore+d)); document.getElementById('k-disp').textContent=kScore; }
+  else            { rScore=Math.max(0,Math.min(20,rScore+d)); document.getElementById('r-disp').textContent=rScore; }
+}
+
+async function doSubmit() {
+  const name  = document.getElementById('nm-in').value.trim();
+  const errEl = document.getElementById('part-err');
+  errEl.style.display = 'none';
+  if (!name) { errEl.textContent='이름을 입력해주세요.'; errEl.style.display='block'; return; }
+  if (Object.values(participants).find(p=>p.name===name)) {
+    errEl.textContent='이미 같은 이름으로 등록됐습니다.'; errEl.style.display='block'; return;
+  }
+  const btn = document.getElementById('sub-btn');
+  btn.disabled=true; btn.innerHTML='<span class="sp"></span>등록 중...';
+  try {
+    await db.ref('participants').push({ name, kor:kScore, rsa:rScore, ts:Date.now() });
+    document.getElementById('d-k').textContent  = kScore;
+    document.getElementById('d-r').textContent  = rScore;
+    document.getElementById('d-nm').textContent = name;
+    document.getElementById('form-area').style.display='none';
+    document.getElementById('done-area').style.display='block';
+  } catch(e) {
+    errEl.textContent='오류: '+e.message; errEl.style.display='block';
+    btn.disabled=false; btn.textContent='예측 등록하기 ⚽';
+  }
+}
+
+// ════════════════════════════════════
+// 탭 1: 참가자 목록
+// ════════════════════════════════════
+function renderList() {
+  const list  = sortedList();
+  const query = (document.getElementById('search-in')?.value||'').trim().toLowerCase();
+  const actK  = parseInt(document.getElementById('act-k')?.value)||0;
+  const actR  = parseInt(document.getElementById('act-r')?.value)||0;
+  const hasResult = document.getElementById('lot-card').style.display !== 'none';
+
+  // 빈도 칩
+  const freq = {};
+  list.forEach(p=>{ const k=p.kor+':'+p.rsa; freq[k]=(freq[k]||0)+1; });
+  const top5 = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const freqRow = document.getElementById('freq-row');
+  if (top5.length>0) {
+    freqRow.style.display='flex';
+    freqRow.innerHTML='<span style="font-size:12px;color:var(--lo);align-self:center">🔥</span>'+
+      top5.map(([sc,n])=>
+        `<span class="freq-chip${filterScore===sc?' sel':''}" onclick="toggleFilter('${sc}')">${sc} <b>${n}명</b></span>`
+      ).join('');
+  } else freqRow.style.display='none';
+
+  let filtered = list;
+  if (filterScore) filtered=filtered.filter(p=>p.kor+':'+p.rsa===filterScore);
+  if (query)       filtered=filtered.filter(p=>p.name.toLowerCase().includes(query));
+
+  const wrap = document.getElementById('p-list-wrap');
+  if (!filtered.length) {
+    wrap.innerHTML='<div class="p-empty"><span>📋</span>참가자를 등록해주세요.</div>'; return;
+  }
+  const isMatch = p => hasResult && p.kor===actK && p.rsa===actR;
+  wrap.innerHTML='<div class="p-list">'+
+    filtered.map((p,i)=>`
+      <div class="p-row${isMatch(p)?' match':''}">
+        <span class="pr-num">${i+1}</span>
+        <span class="pr-name">${esc(p.name)}${isMatch(p)?'<span class="pr-badge">✅ 정답</span>':''}</span>
+        <span class="pr-score"><span class="sk">${p.kor}</span><span class="ss"> : </span><span class="sr">${p.rsa}</span></span>
+      </div>`).join('')+
+  '</div>';
+}
+
+function toggleFilter(sc) {
+  filterScore = filterScore===sc ? null : sc;
+  renderList();
+}
+
+// ════════════════════════════════════
+// 탭 2: 결과 & 추첨
+// ════════════════════════════════════
+function findWinners() {
+  const aK = parseInt(document.getElementById('act-k').value)||0;
+  const aR = parseInt(document.getElementById('act-r').value)||0;
+  const list = sortedList();
+  if (!list.length) { alert('참가자가 없습니다!'); return; }
+
+  winners = list.filter(p=>p.kor===aK && p.rsa===aR);
+  const wc=winners.length, all=list.length;
+
+  const lotCard = document.getElementById('lot-card');
+  lotCard.style.display='block';
+  lotCard.scrollIntoView({ behavior:'smooth', block:'start' });
+
+  // 결과 요약
+  const sumEl = document.getElementById('result-summary');
+  sumEl.style.display='block';
+  sumEl.innerHTML=`
+    <div class="rs-row"><span class="rs-label">실제 결과</span>
+      <span class="rs-val" style="font-size:22px">
+        <span style="color:var(--plum)">${aK}</span>
+        <span style="color:var(--lo);font-size:16px"> : </span>
+        <span style="color:var(--pine)">${aR}</span>
+      </span></div>
+    <div class="rs-row"><span class="rs-label">전체 참가자</span><span class="rs-val">${all}명</span></div>
+    <div class="rs-row"><span class="rs-label">정답자</span>
+      <span class="rs-val big" style="color:${wc>0?'var(--amber)':'var(--lo)'}">${wc}명</span></div>`;
+
+  renderList();
+
+  const noticeEl=document.getElementById('win-notice');
+  const lbox=document.getElementById('lottery-box');
+  const drawRow=document.getElementById('draw-row');
+  const confirmRow=document.getElementById('confirm-row');
+  document.getElementById('w-list').innerHTML='';
+  document.getElementById('drum').innerHTML='';
+  confirmRow.style.display='none';
+  currentPickedIdx=[];
+
+  if (wc===0) {
+    noticeEl.innerHTML=`<div class="notice err">😢 <b>${aK}:${aR}</b>을 맞춘 참가자가 없습니다.</div>`;
+    lbox.style.display='none'; drawRow.style.display='none';
+  } else if (wc===1) {
+    noticeEl.innerHTML=`<div class="notice solo">🎉 단독 정답자 <b>1명</b>!</div>`;
+    lbox.style.display='block';
+    document.getElementById('drum-sub').textContent=winners[0].name+' 님 단독 당첨!';
+    setupDrum();
+    setTimeout(()=>{ document.getElementById('b0')?.classList.add('pick'); },200);
+    drawRow.style.display='none';
+    buildWinnerList([0]);
+    currentPickedIdx=[0];
+    confirmRow.style.display='block';
+    confetti(50);
+  } else {
+    noticeEl.innerHTML=`<div class="notice warn">🎯 <b>${wc}명</b>이 정답! 추첨 인원 설정 후 추첨하세요.</div>`;
+    lbox.style.display='block';
+    document.getElementById('drum-sub').textContent='정답자 '+wc+'명';
+    setupDrum();
+    const dn=document.getElementById('draw-n');
+    dn.max=wc; dn.value=Math.min(parseInt(dn.value)||1,wc);
+    drawRow.style.display='flex';
+  }
+}
+
+function setupDrum() {
+  document.getElementById('drum').innerHTML=
+    winners.map((w,i)=>`<div class="ball" id="b${i}">${esc(w.name)}</div>`).join('');
+}
+
+function startDraw() {
+  const n=Math.min(parseInt(document.getElementById('draw-n').value)||1, winners.length);
+  const btn=document.getElementById('draw-btn');
+  setupDrum();
+  document.getElementById('w-list').innerHTML='';
+  document.getElementById('confirm-row').style.display='none';
+  btn.disabled=true; btn.textContent='추첨 중 🎰';
+
+  const idx=shuffle([...Array(winners.length).keys()]);
+  const picked=idx.slice(0,n), rest=idx.slice(n);
+
+  document.querySelectorAll('.ball').forEach(b=>b.classList.add('spin'));
+  let t=0;
+  const iv=setInterval(()=>{
+    t+=80;
+    document.querySelectorAll('.ball').forEach(b=>
+      b.textContent=esc(winners[Math.floor(Math.random()*winners.length)].name));
+    if(t>=2400){
+      clearInterval(iv);
+      document.querySelectorAll('.ball').forEach((b,i)=>{ b.classList.remove('spin'); b.textContent=esc(winners[i].name); });
+      setTimeout(()=>{
+        picked.forEach(i=>document.getElementById('b'+i)?.classList.add('pick'));
+        rest.forEach(i=>{ const b=document.getElementById('b'+i); if(b)b.classList.add('out'); });
+        buildWinnerList(picked);
+        currentPickedIdx=picked;
+        document.getElementById('confirm-row').style.display='block';
+        confetti(70);
+        btn.disabled=false; btn.textContent='다시 추첨 🎲';
+      },150);
+    }
+  },80);
+}
+
+function buildWinnerList(indices) {
+  const el=document.getElementById('w-list');
+  el.innerHTML='';
+  const tr=['🥇','🥈','🥉','🎖️','🏅'];
+  indices.forEach((idx,rank)=>{
+    setTimeout(()=>{
+      const d=document.createElement('div');
+      d.className='w-item'; d.style.animationDelay=(rank*.13)+'s';
+      d.innerHTML=`<div class="wi-rank">${rank+1}</div>
+        <div><div class="wi-name">${esc(winners[idx].name)}</div>
+        <div class="wi-score">예측: ${winners[idx].kor} : ${winners[idx].rsa}</div></div>
+        <div class="wi-trophy">${tr[rank]||'🎖️'}</div>`;
+      el.appendChild(d);
+    },rank*180);
+  });
+}
+
+// 추첨 초기화
+function resetLottery() {
+  if (!confirm('추첨 결과를 초기화하고 다시 추첨하시겠습니까?')) return;
+  document.getElementById('w-list').innerHTML='';
+  document.getElementById('drum').innerHTML='';
+  document.getElementById('win-notice').innerHTML='';
+  document.getElementById('result-summary').style.display='none';
+  document.getElementById('lottery-box').style.display='none';
+  document.getElementById('draw-row').style.display='none';
+  document.getElementById('confirm-row').style.display='none';
+  document.getElementById('lot-card').style.display='none';
+  currentPickedIdx=[];
+  winners=[];
+}
+
+// 최종 결과 확정 & Firebase에 저장
+async function confirmFinal() {
+  if (!currentPickedIdx.length) { alert('먼저 추첨을 진행해주세요.'); return; }
+  if (!confirm('최종 결과를 공개하시겠습니까? 모든 참가자에게 보입니다.')) return;
+
+  const aK = parseInt(document.getElementById('act-k').value)||0;
+  const aR = parseInt(document.getElementById('act-r').value)||0;
+  const prizeWinners = currentPickedIdx.map((idx,rank)=>({
+    rank: rank+1, name: winners[idx].name, kor: winners[idx].kor, rsa: winners[idx].rsa
+  }));
+  const allCorrect = winners.map(w=>({ name:w.name, kor:w.kor, rsa:w.rsa }));
+
+  try {
+    await db.ref('finalResult').set({
+      kor: aK, rsa: aR,
+      prizeWinners,
+      allCorrect,
+      confirmedAt: Date.now()
+    });
+    alert('✅ 최종 결과가 공개됐습니다!');
+    switchTab(3);
+  } catch(e) {
+    alert('오류: '+e.message);
+  }
+}
+
+// ════════════════════════════════════
+// 탭 3: 최종 결과
+// ════════════════════════════════════
+function renderFinalResult(data) {
+  const el = document.getElementById('final-content');
+  if (!data) {
+    el.innerHTML=`<div class="final-empty">
+      <span>⏳</span>
+      <p style="font-size:14px;font-weight:600;color:var(--mid);margin-bottom:6px">아직 결과가 공개되지 않았습니다</p>
+      <p style="font-size:13px;color:var(--lo)">경기 종료 후 관리자가 결과를 확정하면<br>여기에 표시됩니다.</p>
+    </div>`;
+    return;
+  }
+
+  const date = new Date(data.confirmedAt).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  const pw   = data.prizeWinners || [];
+  const ac   = data.allCorrect   || [];
+  const tr   = ['🥇','🥈','🥉','🎖️','🏅'];
+
+  el.innerHTML=`
+    <!-- 최종 스코어 카드 -->
+    <div class="final-score-card">
+      <div class="final-match">WORLD CUP 2026 · 최종 결과</div>
+      <div class="final-sc">
+        <div class="final-n">${data.kor}</div>
+        <div class="final-colon">:</div>
+        <div class="final-n">${data.rsa}</div>
+      </div>
+      <div class="final-teams"><span>🇰🇷 대한민국</span><span>🇿🇦 남아공</span></div>
+    </div>
+
+    <!-- 상품 당첨자 -->
+    <div class="winners-card">
+      <div class="sec-title">🎁 상품 당첨자</div>
+      ${pw.length===0
+        ? '<p style="font-size:13px;color:var(--lo);margin-top:12px;text-align:center">당첨자가 없습니다</p>'
+        : '<div class="prize-list">'+pw.map((w,i)=>`
+            <div class="prize-item">
+              <div class="prize-rank">${w.rank}</div>
+              <div>
+                <div class="prize-name">${esc(w.name)}</div>
+                <div class="prize-score">예측 점수: ${w.kor} : ${w.rsa}</div>
+              </div>
+              <div class="prize-trophy">${tr[i]||'🎖️'}</div>
+            </div>`).join('')+'</div>'
+      }
+    </div>
+
+    <!-- 전체 정답자 목록 -->
+    ${ac.length>0 ? `
+    <div class="correcters-card">
+      <div class="sec-title">✅ 정답자 전체 명단 (${ac.length}명)</div>
+      <div class="corr-list">
+        ${ac.map((w,i)=>`
+          <div class="corr-row">
+            <span class="corr-num">${i+1}</span>
+            <span class="corr-name">${esc(w.name)}</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--mid)">${w.kor}:${w.rsa}</span>
+          </div>`).join('')}
+      </div>
+    </div>` : ''}
+
+    <p style="text-align:center;font-size:12px;color:var(--lo);margin-top:4px">${date} 확정</p>
+  `;
+
+  // 최종 결과 탭에 강조 표시
+  const ft = document.getElementById('final-tab');
+  if (ft) ft.style.color='var(--amber)';
+}
+
+// ════════════════════════════════════
+// 관리자 도구
+// ════════════════════════════════════
+function exportCSV() {
+  const list=sortedList();
+  if(!list.length){alert('참가자가 없습니다.');return;}
+  const rows=[['이름','한국','남아공','등록시각']].concat(
+    list.map(p=>[p.name,p.kor,p.rsa,new Date(p.ts).toLocaleString('ko-KR')]));
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download='월드컵예측.csv'; a.click();
+}
+
+function clearAll() {
+  db.ref('participants').remove();
+  db.ref('finalResult').remove();
+  resetLottery();
+}
+
+// ════════════════════════════════════
+// 유틸
+// ════════════════════════════════════
+function sortedList() {
+  return Object.entries(participants)
+    .map(([id,p])=>({id,...p}))
+    .sort((a,b)=>a.ts-b.ts);
+}
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+function esc(s){
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function confetti(n){
+  const cols=['#72256B','#D4700A','#105742','#5a1a54','#6CA07A'];
+  for(let i=0;i<n;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='cf';
+      el.style.cssText=`left:${Math.random()*100}vw;width:${6+Math.random()*7}px;height:${6+Math.random()*7}px;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${1.4+Math.random()*1.8}s`;
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(),4000);
+    },i*14);
+  }
+}
+
+document.querySelectorAll('.res-in').forEach(el=>{
+  el.addEventListener('input',()=>{ let v=parseInt(el.value); if(isNaN(v)||v<0)el.value=0; if(v>20)el.value=20; });
+  el.addEventListener('focus',()=>el.select());
+});
+</script>
+</body>
+</html>
